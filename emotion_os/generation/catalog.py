@@ -165,6 +165,9 @@ _CATALOG: list[Category] = [
     _c("zi_lian", "自怜", "self-pity", SADNESS, -0.5, 0.25, -0.5, 0.0, "沉溺/诉苦"),
     # 物哀（HUMAINE 收录 mono no aware：无常觉察的审美化哀愁——美好将逝的品味性悲伤）
     _c("wu_ai", "物哀", "mono no aware (pathos of things)", AESTHETIC, -0.15, 0.25, -0.1, 0.1, "品味/珍惜", liking=0.5),
+    # v1.0 看戏/坐等打脸（Zillmann & Cantor 1977 / Raney 2004 情感倾向理论：对厌恶角色应得
+    # 厄运的预期享受；主体握有对方不知道的底牌——戏剧反讽/重生先知——时，被贬低转为等对方出丑）
+    _c("kan_xi", "看戏", "anticipatory comeuppance (dramatic irony)", PROSPECT, 0.35, 0.45, 0.6, 0.1, "按兵不动/等对方出丑", wanting=0.5),
 ]
 
 CATALOG: dict[str, Category] = {c.id: c for c in _CATALOG}

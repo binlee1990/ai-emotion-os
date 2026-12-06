@@ -1,0 +1,155 @@
+{
+  "work": "gaokao",
+  "minutesPerChapter": 6.0,
+  "foreknowledge": 0.5,
+  "chapters": 992,
+  "m1_blind": {
+    "engine": 0.845,
+    "naive": 0.825,
+    "position": 0.83,
+    "positionNaive": 0.918,
+    "enginePosition": 0.925,
+    "engineTop2": 0.625,
+    "naiveTop2": 0.58,
+    "positionTop2": 0.542,
+    "positionNaiveTop2": 0.722,
+    "enginePositionTop2": 0.736,
+    "chanceTop2": 0.166,
+    "engineVs_naive": {
+      "win": 28,
+      "loss": 28,
+      "tie": 16
+    },
+    "engineVs_position": {
+      "win": 39,
+      "loss": 24,
+      "tie": 9
+    },
+    "engineVs_positionNaive": {
+      "win": 16,
+      "loss": 35,
+      "tie": 21
+    },
+    "enginePositionVs_positionNaive": {
+      "win": 19,
+      "loss": 19,
+      "tie": 34
+    },
+    "arcs": 72
+  },
+  "m1_unblind": {
+    "engine": 0.842,
+    "naive": 0.825,
+    "position": 0.83,
+    "positionNaive": 0.918,
+    "enginePosition": 0.925,
+    "engineTop2": 0.639,
+    "naiveTop2": 0.58,
+    "positionTop2": 0.542,
+    "positionNaiveTop2": 0.722,
+    "enginePositionTop2": 0.75,
+    "chanceTop2": 0.166,
+    "engineVs_naive": {
+      "win": 27,
+      "loss": 28,
+      "tie": 17
+    },
+    "engineVs_position": {
+      "win": 37,
+      "loss": 24,
+      "tie": 11
+    },
+    "engineVs_positionNaive": {
+      "win": 15,
+      "loss": 35,
+      "tie": 22
+    },
+    "enginePositionVs_positionNaive": {
+      "win": 20,
+      "loss": 19,
+      "tie": 33
+    },
+    "arcs": 72
+  },
+  "m1_blind_noDynamics": {
+    "engine": 0.843,
+    "engineTop2": 0.625,
+    "arcs": 72
+  },
+  "m2": {
+    "real": {
+      "remembered": 0.514,
+      "end": 0.376,
+      "weakEndRate": 0.306,
+      "suppressionPer100": 0.302,
+      "flatPer100": 0.706,
+      "fatiguePer100": 0.202,
+      "naiveRemembered": 0.715,
+      "naiveEnd": 0.535,
+      "naiveWeakEndRate": 0.264
+    },
+    "shuffled": {
+      "remembered": {
+        "mean": 0.473,
+        "min": 0.455,
+        "max": 0.505,
+        "p": 0.0
+      },
+      "end": {
+        "mean": 0.294,
+        "min": 0.255,
+        "max": 0.36,
+        "p": 0.0
+      },
+      "weakEndRate": {
+        "mean": 0.419,
+        "min": 0.25,
+        "max": 0.514,
+        "p": 0.067
+      },
+      "suppressionPer100": {
+        "mean": 0.407,
+        "min": 0.101,
+        "max": 0.806,
+        "p": 0.3
+      },
+      "flatPer100": {
+        "mean": 0.843,
+        "min": 0.202,
+        "max": 1.31,
+        "p": 0.367
+      },
+      "fatiguePer100": {
+        "mean": 0.134,
+        "min": 0.0,
+        "max": 0.302,
+        "p": 0.867
+      },
+      "naiveRemembered": {
+        "mean": 0.623,
+        "min": 0.573,
+        "max": 0.667,
+        "p": 0.0
+      },
+      "naiveEnd": {
+        "mean": 0.35,
+        "min": 0.25,
+        "max": 0.438,
+        "p": 0.0
+      },
+      "naiveWeakEndRate": {
+        "mean": 0.482,
+        "min": 0.389,
+        "max": 0.597,
+        "p": 0.0
+      }
+    }
+  },
+  "hintCountsReal": {
+    "EMO_FLAT": 7,
+    "EMO_SUPPRESSION_LONG": 3,
+    "EMO_PAYOFF_UNPRIMED": 1,
+    "EMO_PAYOFF_FATIGUE": 2,
+    "EMO_WEAK_END": 22
+  }
+}

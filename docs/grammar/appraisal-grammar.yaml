@@ -236,6 +236,92 @@ rules:
       - example: "纯损失性终结（无美好分量：项目黄了）"
       - counter: 若报物哀则违反美好前提——正确输出悲伤/失望；物哀需要对将逝之美的品味
 
+  - rule_id: R-APP-18
+    description: >
+      看戏/坐等打脸（v1.0 都市题材缺口；情感倾向理论 Zillmann & Cantor 1977、Raney 2004：
+      受众对厌恶角色应得厄运的预期享受）：主体握有对方不知道的底牌（foreknowledge：重生先知、
+      隐藏账号、扮猪吃虎）时，他人施加的贬低——憋屈/屈辱/委屈按底牌确定度折减（控制感来自
+      信息优势），义愤照常记账（R-APP-02 链不断），新增前景类「看戏」，对方越被厌恶越强。
+      前提落在代码里：须有施加者（moral.violator），且伤害可逆（reversibility ≥ 0.35）；
+      不可逆伤害不折减、不出看戏。
+      「看戏」在 pass2 计算，与同事件义愤同指施加者，不作矛盾的正侧。独立量表不存在——
+      这是评价结构上的工程复合类，文献支撑的是机制（倾向×应得厄运预期），不是这个类别名。
+    formal_check: pytest:tests/scenarios/test_v10_kan_xi.py::TestKanXi::test_foreknowledge_dampens_suppression
+    formal_check_note: 成对断言（有/无底牌的憋屈、屈辱、委屈对比；无底牌不出看戏；怒账保留后兑现仍解气；
+      厌恶程度单调；不报矛盾；无施加者、不可逆伤害两条负例）。
+    valid_examples:
+      - "重生的主角被班主任当众断言考不上(foreknowledge=0.9) → 看戏(坐等打脸档)，憋屈远低于无底牌"
+      - "凭前世记忆押注被全班笑 → 看戏；结果揭晓 → 解气（怒账在）"
+    edge_or_counter:
+      - example: "没有底牌的当众羞辱"
+        counter: 若出看戏则违反信息优势前提——正确输出憋屈/屈辱（同学聚会打脸的前半段）
+      - example: "有底牌但伤害不可逆（亲人被害）"
+        counter: 仇恨不因底牌消解——不可逆伤害（reversibility<0.35）不触发 R-APP-18，憋屈不折减、不出看戏
+
+  - rule_id: R-APP-19
+    description: >
+      归因与时间对愤怒族的约束（v1.0，人物样张批注带出）：
+      (a) 自己是违规者（caused_by=self）时，外部规范违背不对自己生义愤、道德厌恶、蔑视——
+      自我归因的违规走内疚/羞耻（R-APP 自我意识族）；
+      (b) 尚未发生且不确定的伤害（time_orientation=future 且 probability<1）主反应在恐惧族，
+      愤怒族的阻碍底座按 0.5×概率折减——还没被挡住，谈不上挫败、憋屈；
+      (c) 上头只在 wanting 来自渴求类（扣除义愤、屈辱、仇恨、不甘心、看戏这些讨回型）、
+      且真实处境里恐惧/焦虑不占主导（safety_frame<0.5 时恐惧族≥0.3 不报）时成立。
+    formal_check: pytest:tests/scenarios/test_v10_self_and_threat.py
+    formal_check_note: 成对断言（自己违规/他人违规；未来不确定/当下发生；真实处境害怕不报上头，
+      安全框架内连续钩子仍报——test_shortdrama_loop 正例）。修正后全量测试与两本书验证数字只在
+      打乱组的憋屈过长、平路均值上有小变动。
+    valid_examples:
+      - "栽赃者被当场揭穿 → 羞耻、恐惧，不出义愤"
+      - "目击者怕站出来被记恨（未来、p=0.6）→ 焦虑为主，不出满格憋屈"
+    edge_or_counter:
+      - example: "追剧连看三个钩子"
+        counter: 安全框架内的悬着心正是上头来源，(c) 不拦
+
+  - rule_id: R-NAR-01
+    description: >
+      叙事层读者曲线（v1.0）：规划层的拍（主/辅功能标签、兑现类型、章末钩子、感情推进、系统露角）经
+      都市事件词库展开为读者视角事件，读者认同主角；章间按 minutes_per_chapter 折算引擎时间。
+      兑现感只算主角实际得到的回报类别，顿悟/惊讶单列为意外通道（功能词表的兑现定义）。
+      不读梗概文字；验证用的高潮章、转折章不进输入。
+    formal_check: pytest:tests/test_narrative.py::test_load_reference_chapters_reads_tags_not_text
+    formal_check_note: 读入口只取标签字段；模板覆盖全部主功能（test_every_primary_tag_expands）；
+      顿悟不算兑现（test_aha_is_surprise_not_reward）。
+    valid_examples:
+      - "conflict 章 → 对手施压事件（义愤记账）；随后 win/victory 章 → 解气或爽为兑现峰值"
+    edge_or_counter:
+      - example: "把揭示章的顿悟算进兑现"
+        counter: 开发书 gaokao 上会让 22 段的峰值落在揭示章，挤掉真正的兑现——意外与兑现是两条通道
+
+  - rule_id: R-NAR-02
+    description: >
+      叙事层提示（v1.0）：平路 EMO_FLAT、憋屈过长 EMO_SUPPRESSION_LONG、同类兑现疲劳 EMO_PAYOFF_FATIGUE、
+      对决没铺垫 EMO_PAYOFF_UNPRIMED、单元虎头蛇尾 EMO_WEAK_END；人物侧场景卡预期情绪算不出 EMO_EXPECT_MISSING。
+      提示只是线索，不定性。单元末未清怒账只作统计（开发书 37/72 段触发，无区分力）。
+      验证结论（docs/validation/README.md）：虎头蛇尾在 meili 上区分真实与打乱章序（gaokao p=0.067），
+      但只看标签的朴素分数同样能区分，不算引擎增量；平路、憋屈过长没有区分力；兑现疲劳在真实章序上
+      反而更多（作者会把同类兑现连着排），最容易误报。全部只作读稿线索。
+    formal_check: pytest:tests/test_narrative.py::test_weak_end_hint_and_counter
+    formal_check_note: 每条提示正例+负例成对（flat/suppression/fatigue/unprimed/weak_end；cast 的 expect_missing）。
+    valid_examples:
+      - "单元在前段兑现后接四章过渡 → EMO_WEAK_END"
+    edge_or_counter:
+      - example: "单纯被认可的地位兑现（没有对手）"
+        counter: 不报 EMO_PAYOFF_UNPRIMED——地位兑现含被认可，只有对决兑现与高潮章要求前置施压
+
+  - rule_id: R-NAR-03
+    description: >
+      人物情绪（v1.0）：同一关系动作按视角分发给在场每个角色的引擎（评价先行：同事件不同主体不同情绪）；
+      书中人物的事件一律关掉安全/虚构框架；心动按受动者对施动者的心动底子调制；有心动底子（≥0.2）的
+      在场第三方看到示好 → 关系域上行比较（吃醋）；好感/心动按动作更新（自设系数）。
+    formal_check: pytest:tests/test_cast.py::test_rival_with_romance_gets_jealous
+    formal_check_note: 成对断言（有/无心动底子的吃醋与心动、在乎/陌生旁观者的心疼、真实框架下羞辱不被逗乐）。
+    valid_examples:
+      - "主角当众维护学委：学委心动+被感动；在场的青梅（心动底子 0.5）嫉妒；路人只旁观关系升温"
+    edge_or_counter:
+      - example: "旁观者看到当众羞辱出「被逗乐」"
+        counter: 违反真实后果框架——Event 默认 safety_frame=1 是给读者的，书中人物不在安全框架里
+
   - rule_id: R-INT-01
     description: >
       强度乘法结构（调研§6.3.3、§1.1）：intensity = 事件因子(§4.1) × 个体因子(§4.2) × 状态因子(§4.3)；

@@ -41,6 +41,7 @@ def _tent(x: float, peak: float) -> float:
 # 不怕才最爽，与数据相反）；「最爱恰在不能忍受之下一档」的 Rozin et al. 2013
 # (JDM 8:439-447) 序数表述与此一致（顶点在量表 84% 高位、极高处回落）。
 FEAR_ENJOYMENT_PEAK = 0.84   # 最适恐惧点（Andersen 2020 OSF 数据拟合，7.55/9 换算；CI [0.59,1.09]）
+GRIEVANCE_WANTING = ("indignation", "qu_ru", "chou_hen", "bu_gan_xin", "kan_xi")   # 趋近型负情绪的 wanting
 
 
 # ---------------- pass 1：家族评价器 ----------------
@@ -48,7 +49,12 @@ FEAR_ENJOYMENT_PEAK = 0.84   # 最适恐惧点（Andersen 2020 OSF 数据拟合�
 def _anger(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, out: Acts) -> None:
     rel, cond = r.goal_relevance, r.conduciveness
     ob = max(0.0, -cond)
-    ext_neg = max(0.0, -r.external_standard)      # 违范强度（他人/ witnessed）
+    # 尚未发生、也不确定会发生的伤害（future 且 p<1）：主反应在恐惧族（焦虑/悬念），
+    # 愤怒族的阻碍底座按发生概率折减——还没被挡住，谈不上挫败、憋屈
+    if e.time_orientation.value == "future" and e.probability < 1.0:
+        ob *= e.probability * 0.5
+    # 违范强度（他人施加或目睹）。自己是违规者时不对自己生义愤——那是内疚/羞耻（_self_conscious）
+    ext_neg = 0.0 if r.self_caused else max(0.0, -r.external_standard)
     deliberate = 1.0 if r.deliberate_other else 0.0
 
     blocked = rel * min(1.0, ob + 0.7 * ext_neg)  # 家族底座：阻碍或违范
@@ -84,6 +90,20 @@ def _anger(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, out: A
         att_gate = _b01((-att - 0.2) / 0.5)
         hate_base = rel * ext_neg * (1.0 - e.reversibility) * att_gate
         out["chou_hen"] = _b01(hate_base * (1.0 + 0.8 * min(1.0, charge)))
+    # 看戏（v1.0 R-APP-18）：主体握有对方不知道的底牌（foreknowledge）时，他人施加的贬低
+    # 不再是「无处申辩」——控制感来自信息优势而非当下反击能力。憋屈/屈辱/委屈按底牌确定度
+    # 折减，义愤照常记账（R-APP-02 怒账不变：后续兑现仍出解气）；须有施加者、伤害可逆
+    # （reversibility≥0.35；不可逆伤害走仇恨，不因底牌消解）；新增前景类「看戏」——
+    # 对施加者应得厄运的预期享受（Zillmann & Cantor 1977；Raney 2004 情感倾向理论），
+    # 对方越被厌恶越强（pass2 计算）。不碰 chou_hen（不可逆伤害的恨不因底牌消解）。
+    if (e.foreknowledge > 0.05 and e.moral is not None and e.moral.violator and e.moral.victim == "self"
+            and not e.moral.virtue and e.reversibility >= 0.35):
+        fk = _b01(e.foreknowledge)
+        for key, damp in (("bie_qu", 0.7), ("qu_ru", 0.6), ("wei_yuan", 0.5)):
+            if key in out:
+                out[key] = out[key] * (1.0 - damp * fk)
+        # 「看戏」本身在 pass2（_composites）计算：它与同事件义愤同指施加者、方向一致，
+        # 不构成矛盾的正侧（pass1_keys 机制保证 ambivalence 不把它当对立）
 
 
 def _fear(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, out: Acts) -> None:
@@ -109,7 +129,7 @@ def _fear(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, out: Ac
 
 
 def _disgust(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, out: Acts) -> None:
-    ext_neg = max(0.0, -r.external_standard)
+    ext_neg = 0.0 if r.self_caused else max(0.0, -r.external_standard)   # 自己违规：不对自己道德厌恶
     out["moral_disgust"] = r.goal_relevance * ext_neg
     att = a.attitude_toward(e.moral.violator) if e.moral and e.moral.violator else -0.3
     out["contempt"] = out["moral_disgust"] * _b01(0.3 - att)   # 向下看（对方低评价）
@@ -358,6 +378,12 @@ def _prospect(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, out
 
 def _composites(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, out: Acts,
                 pass1_keys: frozenset[str] | None = None) -> None:
+    # 看戏（v1.0 R-APP-18，pass2：与义愤同指施加者，不进 ambivalence 正侧）
+    if (e.foreknowledge > 0.05 and e.moral is not None and e.moral.violator and e.moral.victim == "self"
+            and not e.moral.virtue and e.reversibility >= 0.35):
+        neg = max(0.0, -a.attitude_toward(e.moral.violator))
+        ext_neg_k = max(0.0, -r.external_standard)
+        out["kan_xi"] = _b01(r.goal_relevance * ext_neg_k * _b01(e.foreknowledge) * (0.4 + 0.6 * neg) * 1.4)
     # 解气：先前对该违规者的义愤/愤怒 × 其受罚（R-APP-02：无前置义愤→0；罚错对象→0）
     if e.justice_restored > 0.05:
         target_charge = s.charges.get(e.justice_target, 0.0) if e.justice_target else max(
@@ -392,8 +418,18 @@ def _composites(r: AppraisalResult, e: Event, a: AgentProfile, s: AffectState, o
     if beauty_peak > 0.35 and prior_tension > 0.15:
         out["chills"] = _b01(beauty_peak * (0.35 + 0.65 * min(1.0, prior_tension)))
     # 上头：wanting 池显著压过 liking 池（wanting≠liking 的行为学标记，§1.5.1）
-    if s.wanting_pool > 0.2:
-        ratio = s.wanting_pool / (s.liking_pool + 0.2)
+    # 义愤、屈辱、仇恨、不甘心、看戏的 wanting 是「想讨回来」，不是渴求：扣掉这部分；
+    # 另取当前仍活跃的渴求类发作（不含上头自身，免得自我喂养）作上限——池里的旧账已衰减殆尽时不报
+    grievance = sum(CATALOG[c].wanting * s.activation(c) for c in GRIEVANCE_WANTING)
+    active = sum(cat.wanting * s.activation(c) for c, cat in CATALOG.items()
+                 if cat.wanting > 0 and c not in GRIEVANCE_WANTING and c != "shang_tou")
+    want = min(s.wanting_pool - grievance, active)
+    # 真实处境里恐惧、焦虑占主导时（被威胁的人也会好奇、悬着心），那是警觉不是追更式渴求；
+    # 安全框架内（追剧、看小说）的悬着心正是上头的来源，不拦
+    threatened = (r.safety_frame < 0.5 and
+                  max(s.activation(c) for c in ("fear", "anxiety", "panic", "dread")) >= 0.3)
+    if want > 0.2 and not threatened:
+        ratio = want / (s.liking_pool + 0.2)
         if ratio > 1.5:
             out["shang_tou"] = _b01((ratio - 1.5) * 0.6)
     # 麻了：情绪过载后的钝化（调研 §3.3：习惯化或调节耗竭的表达）——

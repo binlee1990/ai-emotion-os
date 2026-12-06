@@ -23,6 +23,18 @@ out = engine.expressor.describe(engine.state, register="formal")    # 或 "collo
 
 同一状态：formal「又心理防线被击穿又感动」/ neutral「又破防了又感动」/ colloquial「又绷不住了又感动」。
 
+叙事层（v1.0，给小说规划用）：把章纲、场景卡的功能标签转成读者视角事件，算读者情绪曲线与提示；
+按角色档案算人物情绪与感情线；带都市爽点序列库与新类别「看戏」（R-APP-18）。JSON 进出：
+
+```bash
+python -m emotion_os curve chapters.json --arcs arcs.json --out curve.json   # 读者曲线
+python -m emotion_os cast cast.json                                          # 人物情绪
+python -m emotion_os sequences                                               # 都市爽点序列真算
+```
+
+说明与假设见 [docs/narrative-layer.md](docs/narrative-layer.md)；在两本已拆都市书上的验证见
+[docs/validation/README.md](docs/validation/README.md)（能定位单元高潮，但不比朴素标签更准；峰终结构的区分力朴素标签也有，不是引擎的增量）。
+
 自然语言入口（v0.2）：注入任意 LLM 调用即可把叙事文本转成事件——
 
 ```python
@@ -63,8 +75,8 @@ event = NLEventAdapter(llm_call=claude_cli_call).adapt("反派当众羞辱主角
 - 参数标定：倒U顶点 `FEAR_ENJOYMENT_PEAK=0.84` 由 Andersen 2020 OSF 开放数据拟合
   （Likert 7.55/9，换算假设 `fear_engine = fear_likert/9`；delta-method 95% CI [0.59, 1.09]；
   复现脚本 [scripts/fit_fear_enjoyment_peak.py](scripts/fit_fear_enjoyment_peak.py)）
-- 测试：`python -m pytest tests/ -q`（196 项：单元 + 短剧/游戏/音乐/运动/社交等 14 个场景）
-- 任务状态：[.tasks/emotion-os-v0.6.task.md](.tasks/emotion-os-v0.6.task.md)（v0.1–v0.5 见同目录）
+- 测试：`python -m pytest tests/ -q`（263 项：单元 + 短剧/游戏/音乐/运动/社交/都市等 17 个场景文件）
+- 任务状态：[.tasks/emotion-os-v1.0-urban.task.md](.tasks/emotion-os-v1.0-urban.task.md)（v0.1–v0.7 见同目录）
 
 ## 发布
 

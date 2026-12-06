@@ -121,6 +121,9 @@ class Event:
                                                # 而自己缺席——Przybylski 2013 relatedness 受挫）
     transience: float = 0.0                    # 无常/将逝觉察 0–1（v0.9 物哀：美好将逝
                                                # 的觉察——区别 nostalgia 的「已逝」回望）
+    foreknowledge: float = 0.0                 # 主体握有对方不知道的底牌/结局 0–1（v1.0 看戏：
+                                               # 戏剧反讽、重生先知、扮猪吃虎——被贬低时
+                                               # 憋屈转为等对方出丑；Zillmann 情感倾向理论）
 
     # 安全框架与虚构（§6.3.4）
     safety_frame: float = 1.0                  # 1=确认安全/虚构 … 0=真实后果

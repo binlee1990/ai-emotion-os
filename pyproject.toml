@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-emotion-os"
-version = "0.9.0"
-description = "基于评价理论的「事件 → 评价 → 情绪」可计算情绪引擎（类别+4D 双通道、三层动力学、中文分级词表×语域、NL→Event 适配器）"
+version = "1.0.0"
+description = "基于评价理论的「事件 → 评价 → 情绪」可计算情绪引擎（类别+4D 双通道、三层动力学、中文分级词表×语域、NL→Event 适配器、小说规划叙事层）"
 readme = "README.md"
 requires-python = ">=3.10"
 # 零运行时依赖（研究原型刻意边界，架构合同 §8）；
